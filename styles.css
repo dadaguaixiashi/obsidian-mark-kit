@@ -1,0 +1,462 @@
+/*
+
+This CSS file will be included with your plugin, and
+available in the app when your plugin is enabled.
+
+If your plugin does not need CSS, delete this file.
+
+*/
+.red {
+	color: var(--color-red, #e03131);
+}
+
+.orange {
+	color: var(--color-orange, #ec7500);
+}
+
+.green {
+	color: var(--color-green, #08b94e);
+}
+
+.blue {
+	color: var(--color-blue, #086ddd);
+}
+
+.purple {
+	color: var(--color-purple, #7852ee);
+}
+
+.pink {
+	color: var(--color-pink, #fa99cd);
+}
+
+.rounded {
+	background-color: var(--background-modifier-hover);
+}
+
+span.rounded {
+	border-radius: 999px;
+	padding: 0.1em 0.4em;
+}
+
+.hl-yellow,
+.hl-green,
+.hl-pink,
+.hl-blue,
+.hl-orange {
+	padding: 0 0.15em;
+	border-radius: 0.2em;
+}
+
+.hl-yellow {
+	background-color: rgba(224, 172, 0, 0.35);
+	background-color: color-mix(
+		in srgb,
+		var(--color-yellow, #e0ac00) 35%,
+		transparent
+	);
+}
+
+.hl-green {
+	background-color: rgba(8, 185, 78, 0.3);
+	background-color: color-mix(
+		in srgb,
+		var(--color-green, #08b94e) 30%,
+		transparent
+	);
+}
+
+.hl-pink {
+	background-color: rgba(250, 153, 205, 0.35);
+	background-color: color-mix(
+		in srgb,
+		var(--color-pink, #fa99cd) 35%,
+		transparent
+	);
+}
+
+.hl-blue {
+	background-color: rgba(8, 109, 221, 0.25);
+	background-color: color-mix(
+		in srgb,
+		var(--color-blue, #086ddd) 25%,
+		transparent
+	);
+}
+
+.hl-orange {
+	background-color: rgba(236, 117, 0, 0.3);
+	background-color: color-mix(
+		in srgb,
+		var(--color-orange, #ec7500) 30%,
+		transparent
+	);
+}
+
+.underline {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.double-strike {
+	text-decoration: line-through;
+	text-decoration-style: double;
+}
+
+.cm-s-obsidian .cm-link.cm-hmd-barelink,
+.cm-s-obsidian .cm-link.cm-hmd-barelink:hover {
+	color: var(--text-normal);
+	text-decoration: none;
+}
+
+/* ---------- 装饰：新增 3 项 ---------- */
+
+.half-strike {
+	text-decoration-line: line-through;
+	text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.wavy-underline {
+	text-decoration-line: underline;
+	text-decoration-style: wavy;
+	text-underline-offset: 0.15em;
+}
+
+/* 用 text-fill-color 而不是 color 置空：currentColor 仍解析到 color，
+   这样描边颜色能跟着 .red 之类的颜色类走。 */
+.outline {
+	-webkit-text-fill-color: transparent;
+	-webkit-text-stroke: 1px currentColor;
+}
+
+/* ---------- 排版 ---------- */
+
+.superscript {
+	vertical-align: super;
+	font-size: 0.75em;
+	line-height: 0;
+}
+
+.subscript {
+	vertical-align: sub;
+	font-size: 0.75em;
+	line-height: 0;
+}
+
+.small-caps {
+	font-variant: small-caps;
+}
+
+/* ---------- 渐变 / 流光 ---------- */
+
+/* 九个色标首尾相同、图案以半个图宽为周期，
+   这样 background-position 从 0% 走到 100%（正好位移一个周期）时无缝循环。 */
+.gradient,
+.shimmer {
+	background-image: linear-gradient(
+		90deg,
+		#ff6b6b,
+		#feca57,
+		#48dbfb,
+		#a29bfe,
+		#ff6b6b,
+		#feca57,
+		#48dbfb,
+		#a29bfe,
+		#ff6b6b
+	);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+
+.gradient::selection,
+.shimmer::selection {
+	-webkit-text-fill-color: var(--text-normal);
+	color: var(--text-normal);
+}
+
+/* 定义在 .gradient 之后：两者叠加时按 CSS 后定义者生效 */
+.shimmer {
+	background-size: 200% 100%;
+}
+
+/* ---------- 循环动画 ---------- */
+
+/* 全部只用内联安全的属性（relative 偏移 / opacity / text-shadow / background-position）。
+   不用 transform：transform 对 inline 元素无效，而改成 inline-block 会让整段文字无法换行。 */
+.shake,
+.wave,
+.glitch {
+	position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.shake {
+		animation: em-shake 2.4s ease-in-out infinite;
+	}
+
+	/* 只有未拆分（编辑视图/实时预览）才整段起伏；阅读视图拆字后由下面的
+	   .wave .em-char 逐字负责。
+
+	   不要写成 `.wave { ... }` + `.wave.em-split { animation: none }`：
+	   animation 是整条属性覆盖，none 会把同一个元素上的其他动画一起关掉——
+	   比如手动拼的 {.shimmer .wave}，流光会直接停掉，只剩逐字波浪。 */
+	.wave:not(.em-split) {
+		animation: em-wave 1.6s ease-in-out infinite;
+	}
+
+	.blink {
+		animation: em-blink 1.8s ease-in-out infinite;
+	}
+
+	.glow {
+		animation: em-glow 2.4s ease-in-out infinite;
+	}
+
+	.glitch {
+		animation: em-glitch 2.4s linear infinite;
+	}
+
+	.shimmer {
+		animation: em-shimmer 3s linear infinite;
+	}
+
+	/* 渐变类不拆字（见 render.ts 的 GRADIENT_CLASSES），所以 wave 走上面的
+	   :not(.em-split) 整段起伏。但 .shimmer 和 .wave:not(.em-split) 各有自己的
+	   animation 简写，同元素上后者会覆盖前者——手写 {.shimmer .wave} 时流光就没了。
+	   这里显式并列两条，权重 0-3-0 高于两者，保证颜色流动 + 整段起伏同时在。 */
+	.shimmer.wave:not(.em-split) {
+		animation:
+			em-shimmer 3s linear infinite,
+			em-wave 1.6s ease-in-out infinite;
+	}
+
+	/* 逐字波浪：相位由 render.ts 用负 delay 错开，这里只管单字起伏 */
+	.wave .em-char {
+		animation: em-wave 1.6s ease-in-out infinite;
+	}
+}
+
+@keyframes em-shake {
+	0%,
+	100% {
+		left: 0;
+	}
+
+	4% {
+		left: -1px;
+	}
+
+	8% {
+		left: 1px;
+	}
+
+	12% {
+		left: -1px;
+	}
+
+	16% {
+		left: 0;
+	}
+}
+
+@keyframes em-wave {
+	0%,
+	100% {
+		top: 0;
+	}
+
+	50% {
+		top: -3px;
+	}
+}
+
+@keyframes em-blink {
+	0%,
+	100% {
+		opacity: 1;
+	}
+
+	50% {
+		opacity: 0.35;
+	}
+}
+
+@keyframes em-glow {
+	0%,
+	100% {
+		text-shadow: 0 0 2px currentColor;
+	}
+
+	50% {
+		text-shadow:
+			0 0 5px currentColor,
+			0 0 10px currentColor;
+	}
+}
+
+/* 两段式：每个周期闪两次。偏移 2~3px、透明度 0.8 以上，
+   否则 1px / 0.55 的错位在正常字号下几乎看不出来。
+   left 抖动需要 .glitch 上的 position: relative（见上方循环动画分组）。 */
+@keyframes em-glitch {
+	0%,
+	100% {
+		text-shadow: none;
+		left: 0;
+	}
+
+	/* 第一段：红青左右错位 */
+	5% {
+		text-shadow:
+			2px 0 rgba(255, 0, 0, 0.85),
+			-2px 0 rgba(0, 255, 255, 0.85);
+		left: -1px;
+	}
+
+	8% {
+		text-shadow: none;
+		left: 0;
+	}
+
+	11% {
+		text-shadow:
+			-2px 0 rgba(255, 0, 0, 0.85),
+			2px 0 rgba(0, 255, 255, 0.85);
+		left: 1px;
+	}
+
+	14% {
+		text-shadow: none;
+		left: 0;
+	}
+
+	/* 第二段：大幅错位 + 单色残留 */
+	52% {
+		text-shadow: none;
+		left: 0;
+	}
+
+	55% {
+		text-shadow:
+			3px 0 rgba(0, 255, 255, 0.8),
+			-3px 0 rgba(255, 0, 0, 0.8);
+		left: 0;
+	}
+
+	58% {
+		text-shadow: 2px 0 rgba(255, 0, 0, 0.8);
+		left: -1px;
+	}
+
+	61% {
+		text-shadow: none;
+		left: 0;
+	}
+}
+
+@keyframes em-shimmer {
+	from {
+		background-position: 0% 0;
+	}
+
+	to {
+		background-position: 100% 0;
+	}
+}
+
+/* ---------- 进入动画（仅阅读视图逐字错峰） ---------- */
+
+/* 逐字 span 只在阅读视图产生（render.ts 后处理），编辑视图天然静态。
+   inline-block 是 pop/flip 的 transform 必需的；position: relative 是 wave 用 top 位移的前提
+   ——top/left 对 static 元素无效，缺了这条逐字波浪会完全不动。
+   .em-word 用 nowrap 保住西文单词不被拆断。 */
+.em-char {
+	display: inline-block;
+	position: relative;
+}
+
+.em-word {
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* 不加 .markdown-rendered 前缀：.em-char 只可能由阅读视图后处理产生，
+	   带上容器类名只会多一个「容器类名对不上就整条失效」的失败点。 */
+	.pop .em-char {
+		animation: em-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+	}
+
+	.rise .em-char {
+		animation: em-rise 0.45s ease-out both;
+	}
+
+	.flip .em-char {
+		animation: em-flip 0.5s ease-out both;
+	}
+
+	.typewriter .em-char {
+		animation: em-typewriter 0.02s steps(1) both;
+	}
+}
+
+/* 已经播过、或保险定时器到点后：关掉进入动画，文字直接静态显示。
+   只作用于 4 个进入类——wave 是无限循环，必须一直播，不能被这里停掉。
+   选择器比上面的 .pop .em-char 多一个类，优先级更高。 */
+.pop.em-static .em-char,
+.rise.em-static .em-char,
+.flip.em-static .em-char,
+.typewriter.em-static .em-char {
+	animation: none;
+}
+
+@keyframes em-pop {
+	0% {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+
+	60% {
+		opacity: 1;
+		transform: scale(1.08);
+	}
+
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes em-rise {
+	0% {
+		opacity: 0;
+		transform: translateY(0.35em);
+	}
+
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes em-flip {
+	0% {
+		opacity: 0;
+		transform: perspective(300px) rotateX(-80deg);
+	}
+
+	100% {
+		opacity: 1;
+		transform: perspective(300px) rotateX(0);
+	}
+}
+
+@keyframes em-typewriter {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}

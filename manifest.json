@@ -1,0 +1,9 @@
+{
+	"id": "mark-kit",
+	"name": "Mark Kit",
+	"version": "0.0.1",
+	"minAppVersion": "1.4.4",
+	"description": "Add semantic emphasis styles to text, with AI-readable meaning annotations.",
+	"author": "dadaguaixiashi",
+	"isDesktopOnly": false
+}
