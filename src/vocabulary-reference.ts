@@ -4,11 +4,13 @@ import {
 	linkTargetPath,
 	normalizeVaultPath,
 	referenceValue,
+	syncCustomStylesInVocabulary,
 	vocabularyFilePath,
 	vocabularyTemplate,
 	VOCABULARY_KEY,
 } from './vocabulary';
 import { Locale } from './style-registry';
+import type { CustomStyle } from './custom-styles';
 import { UI_TEXT, vocabularyMissingNotice } from './locale';
 
 export function resolveVocabularyFile(
@@ -30,9 +32,13 @@ export async function ensureVocabularyReference(
 	app: App,
 	vocabularyPath: string,
 	locale: Locale,
+	targetFile?: TFile | null,
 ): Promise<void> {
-	const file = app.workspace.getActiveFile();
+	const file =
+		targetFile !== undefined ? targetFile : app.workspace.getActiveFile();
 	if (!file) return;
+	// 异步等待后原文件可能已被删除或替换，避免误操作无效引用
+	if (app.vault.getAbstractFileByPath(file.path) !== file) return;
 
 	const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
 	if (hasVocabularyReference(frontmatter)) {
@@ -66,6 +72,7 @@ export async function openOrCreateVocabularyTemplate(
 	app: App,
 	vocabularyPath: string,
 	locale: Locale,
+	customStyles: readonly CustomStyle[] = [],
 ): Promise<void> {
 	const path = vocabularyFilePath(vocabularyPath);
 	if (path === null) {
@@ -79,7 +86,10 @@ export async function openOrCreateVocabularyTemplate(
 		file = existing;
 	} else {
 		try {
-			file = await app.vault.create(path, vocabularyTemplate(locale, path));
+			file = await app.vault.create(
+				path,
+				vocabularyTemplate(locale, path, customStyles),
+			);
 		} catch {
 			new Notice(
 				UI_TEXT[locale].templateCreateFailed.replace('{path}', path),
@@ -88,4 +98,63 @@ export async function openOrCreateVocabularyTemplate(
 		}
 	}
 	await app.workspace.getLeaf(true).openFile(file);
+}
+
+/**
+ * 将自定义样式增量同步到已存在的词表笔记（不覆盖用户已填的「语义」，也不删除旧行）。
+ */
+export async function syncCustomStylesToVocabulary(
+	app: App,
+	vocabularyPath: string,
+	locale: Locale,
+	customStyles: readonly CustomStyle[],
+): Promise<void> {
+	const text = UI_TEXT[locale];
+	if (customStyles.length === 0) {
+		new Notice(text.customSyncNoStyles);
+		return;
+	}
+
+	const normalized = normalizeVaultPath(vocabularyPath);
+	if (normalized === null) {
+		new Notice(text.templatePathMissing);
+		return;
+	}
+
+	const file = resolveVocabularyFile(app.vault, vocabularyPath);
+	if (!file) {
+		new Notice(
+			text.customSyncVocabularyMissing.replace('{path}', normalized),
+		);
+		return;
+	}
+
+	let added = 0;
+	let updated = 0;
+	await app.vault.process(file, (content) => {
+		const result = syncCustomStylesInVocabulary(
+			content,
+			customStyles,
+			locale,
+		);
+		added = result.added;
+		updated = result.updated;
+		return added > 0 || updated > 0 ? result.content : content;
+	});
+
+	if (added > 0 && updated > 0) {
+		new Notice(
+			text.customSyncAddedAndUpdated
+				.replace('{added}', String(added))
+				.replace('{updated}', String(updated)),
+		);
+	} else if (added > 0) {
+		new Notice(text.customSyncAdded.replace('{added}', String(added)));
+	} else if (updated > 0) {
+		new Notice(
+			text.customSyncUpdated.replace('{updated}', String(updated)),
+		);
+	} else {
+		new Notice(text.customSyncUpToDate);
+	}
 }

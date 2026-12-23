@@ -460,3 +460,81 @@ span.rounded {
 		opacity: 1;
 	}
 }
+
+/* ---------- 右键菜单标签预览 ---------- */
+
+/* 菜单项标题直接套用样式类（见 context-menu.ts 的 previewTitle），
+   让颜色/荧光/装饰/循环动画在菜单里就看得见。
+   inline-block 让 top/left 位移与 background-clip: text 稳定生效。 */
+.mk-menu-preview {
+	display: inline-block;
+	position: relative;
+}
+
+/* ---------- 设置页说明文字 ---------- */
+
+.mk-settings-note {
+	margin: -0.35em 0 1.1em;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	line-height: 1.55;
+}
+
+.mk-settings-note.mk-settings-empty {
+	margin-top: 0;
+}
+
+.mk-settings-status {
+	margin: 0.25em 0 0.5em;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	line-height: 1.5;
+}
+
+.mk-settings-status.is-ready {
+	color: var(--color-green, var(--text-accent));
+}
+
+.mk-settings-status.is-pending {
+	color: var(--text-muted);
+}
+
+.mk-settings-error {
+	margin: 0.4em 0 0;
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+}
+
+/* ---------- 自定义样式弹窗 ---------- */
+
+.mk-custom-style-modal textarea {
+	min-height: 90px;
+	font-family: var(--font-monospace);
+}
+
+.mk-custom-style-modal .mk-custom-modal-hint {
+	margin: 0.4em 0 0;
+}
+
+.mk-custom-preview-box {
+	margin: 0.75em 0 0.25em;
+	padding: 0.8em 1em;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+}
+
+.mk-custom-preview-caption {
+	margin-bottom: 0.35em;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.mk-custom-preview-box .mk-menu-preview {
+	font-size: var(--font-ui-medium);
+}
+
+.mk-confirm-message {
+	color: var(--text-normal);
+	line-height: 1.5;
+}

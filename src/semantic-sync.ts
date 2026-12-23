@@ -1,4 +1,5 @@
-import { App } from 'obsidian';
+import { App, TFile } from 'obsidian';
+import type { TextEdit } from './ai-annotate';
 import {
 	collectUsedClasses,
 	findSemanticBlock,
@@ -19,8 +20,10 @@ import { resolveVocabularyFile } from './vocabulary-reference';
 export async function loadVocabularySemantics(
 	app: App,
 	vocabularyPath: string,
+	targetFile?: TFile | null,
 ): Promise<Map<string, string>> {
-	const file = app.workspace.getActiveFile();
+	const file =
+		targetFile !== undefined ? targetFile : app.workspace.getActiveFile();
 	if (!file) return new Map();
 
 	const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
@@ -88,6 +91,48 @@ export function mapEditsBack(
 		mapped.push({ from, to, text: edit.text });
 	}
 
+	return mapped;
+}
+
+/**
+ * 把「多处文本编辑之后」的偏移量换算回原文档坐标。
+ *
+ * 用于 AI 一次写入多处标记后仍要同步语义块：语义块变更按旧坐标提交，
+ * 才能和标记变更合并进同一次事务。偏移落在被替换的新文本内部时返回 null
+ * ——那说明语义块与某处标记重叠，调用方放弃本次语义同步。
+ */
+export function mapEditsBackThrough(
+	edits: readonly SemanticBlockEdit[],
+	textEdits: readonly TextEdit[],
+): SemanticBlockEdit[] | null {
+	const sorted = [...textEdits].sort((a, b) => a.from - b.from);
+
+	const mapOffset = (offset: number): number | null => {
+		let delta = 0;
+		for (const edit of sorted) {
+			const inserted = edit.text.length;
+			const removed = edit.to - edit.from;
+			const nextFrom = edit.from + delta;
+			const nextTo = nextFrom + inserted;
+			if (offset < nextFrom) return offset - delta;
+			if (offset > nextTo) {
+				delta += inserted - removed;
+				continue;
+			}
+			if (offset === nextFrom) return edit.from;
+			if (offset === nextTo) return edit.to;
+			return null;
+		}
+		return offset - delta;
+	};
+
+	const mapped: SemanticBlockEdit[] = [];
+	for (const edit of edits) {
+		const from = mapOffset(edit.from);
+		const to = mapOffset(edit.to);
+		if (from === null || to === null) return null;
+		mapped.push({ from, to, text: edit.text });
+	}
 	return mapped;
 }
 

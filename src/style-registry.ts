@@ -40,6 +40,17 @@ export const GROUP_TITLES: Record<StyleGroup, StyleLabel> = {
 	animation: { zh: '动画', en: 'Animation' },
 };
 
+/** 分组在右键菜单里的 lucide 图标名。 */
+export const GROUP_ICONS: Record<StyleGroup, string> = {
+	color: 'palette',
+	background: 'highlighter',
+	decoration: 'underline',
+	typography: 'type',
+	radius: 'pill',
+	gradient: 'blend',
+	animation: 'sparkles',
+};
+
 export const STYLES: readonly StyleDefinition[] = [
 	{ className: 'red', group: 'color', label: { zh: '红色', en: 'Red' } },
 	{
